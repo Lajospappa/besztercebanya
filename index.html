@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Besztercebánya POI lista</title>
+
+  <link rel="stylesheet" href="assets/css/style.css">
+
+  <!-- Leaflet -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+  <style>
+    body.bg-all{
+      background: url("images/bg_besztercebanya.jpg") center / cover no-repeat fixed;
+    }
+  </style>
+
+  <style id="tuUiFixes">
+    .tu-count{ background: rgba(255,190,0,0.95) !important; color:#111 !important; border: 1px solid rgba(255,255,255,0.18) !important; font-weight:800 !important; }
+    .tu-sel-nav{ background: rgba(70,150,255,0.95) !important; color:#fff !important; border: 1px solid rgba(255,255,255,0.18) !important; font-weight:700 !important; }
+    .tu-sel-del{ background: rgba(220,60,60,0.95) !important; color:#fff !important; border: 1px solid rgba(255,255,255,0.18) !important; font-weight:700 !important; }
+  </style>
+<style>
+  /* térkép fixen alul – Toscana minta szerint */
+  .map-dock{
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 270px;
+    z-index: 999;
+    background: rgba(0,0,0,0.65);
+    border-top: 1px solid rgba(255,255,255,0.12);
+    backdrop-filter: blur(6px);
+    padding: 10px 0;
+  }
+
+    .map-dock .map-dock-body{
+    height: 250px;
+    width: min(1120px, calc(100% - 24px));
+    margin: 0 auto;
+    border-radius: 14px;
+    overflow: hidden;
+    border: 1px solid rgba(255,255,255,0.12);
+    box-shadow: 0 10px 30px rgba(0,0,0,0.35);
+    background: rgba(0,0,0,0.25);
+    padding: 0;
+  }
+
+  .map-dock #map{
+    width: 100%;
+    height: 100%;
+    border: 0;
+    margin: 0;
+  }
+
+  #map{
+    overflow: hidden;
+    border-radius: 14px;
+  }
+</style>
+</head>
+
+<body class="bg-all">
+  <div class="page">
+
+    <!-- TOPBAR -->
+    <div class="topbar">
+      <div class="inner">
+        <div class="brand">
+          <div class="title">Besztercebánya</div>
+          <div class="subtitle">7 POI pont egy lapon</div>
+        </div>
+        <div class="btnrow">
+          <button class="btn btn-accent" id="btnNearest">📍 Legközelebbi pont</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="container">
+
+      <div class="card">
+        <div class="h1">POI lista</div>
+        <div class="small">Besztercebánya az a bányaváros, ahol a magyar történelem, a rézkereskedelem és a középkori városkép egyetlen, sétálható történetté áll össze.</div>
+        <div class="small" style="margin-top:10px;">
+          A mérés automatikusan indul oldalnyitáskor, majd 5 mp múlva frissít.
+          A „mérés” gomb egy pontnál eltárolja az előző távolságot is, így jelzi, hogy közeledsz vagy távolodsz.
+        </div>
+        <div class="small" id="gpsNotice" style="display:none; margin-top:10px;">
+          A helymeghatározás nem érhető el. Ellenőrizd az engedélyeket.
+        </div>
+      </div>
+
+      <div style="height:14px"></div>
+
+      <div class="poi-tools" style="background:rgba(0,0,0,0.45);padding:12px 14px;border-radius:14px;border:1px solid rgba(255,255,255,0.12);">
+        <div class="counter tu-count" id="selCounter">Kijelöltek: 0/10</div>
+        <div class="pick-ui" id="pickUi">
+          <div class="pick-badge" id="pickBadge">-/10</div>
+          <div class="pick-arrows">
+            <button class="pick-arrow" id="pickPrev" type="button" title="Előző kijelölt">▲</button>
+            <button class="pick-arrow" id="pickNext" type="button" title="Következő kijelölt">▼</button>
+          </div>
+        </div>
+
+        <button class="btn btn-accent tu-sel-nav" id="btnNaviSelected" type="button">
+          🧭 Kijelölt útvonal navigáció
+        </button>
+
+        <button class="btn tu-sel-del" id="btnClearSelected" type="button">
+          Törlés
+        </button>
+      </div>
+
+      <div class="grid" id="poiList">
+
+        <!-- P1 -->
+        <div class="poi" id="p1">
+          <div class="poi-head">
+            <div>
+              <div class="poi-title">1. IV. Béla király tér (Fő tér / Námestie SNP)</div>
+              <div class="coords">48.735280, 19.145280</div>
+            </div>
+            <button class="btn btn-route-mini" style="font-size:11px;line-height:1.1" type="button" data-nav-selected="1">Kijelölt útvonal<br>navigáció</button>
+          </div>
+
+          <div class="small" data-state="p1">mérés: várakozás</div>
+          <div class="small" data-dist="p1">távolság: —</div>
+
+          <div class="p">Ez a tér nem csupán egy közterület, hanem a felvidéki magyarság és a német bányászpolgárság évszázados együttélésének legpompásabb színpada.</div>
+
+          <div class="poibtns">
+            <a class="btn btn-accent" href="POI_01_iv_bela_kiraly_ter_fo_ter_namestie_snp.html">Részletek</a>
+            <a class="btn btn-blue" href="https://www.google.com/maps/dir/?api=1&destination=48.735280,19.145280" target="_blank" rel="noopener">🧭 Navigáció ehhez a ponthoz</a>
+          </div>
+
+          <img class="inline-image" src="images/poi_01_iv_bela_kiraly_ter_fo_ter_namestie_snp.jpg" alt="IV. Béla király tér (Fő tér / Námestie SNP)">
+        </div>
+
+        <!-- P2 -->
+        <div class="poi" id="p2">
+          <div class="poi-head">
+            <div>
+              <div class="poi-title">2. Várnegyed és városfal-maradványok (Barbikán)</div>
+              <div class="coords">48.735750, 19.146400</div>
+            </div>
+            <button class="btn btn-route-mini" style="font-size:11px;line-height:1.1" type="button" data-nav-selected="1">Kijelölt útvonal<br>navigáció</button>
+          </div>
+
+          <div class="small" data-state="p2">mérés: várakozás</div>
+          <div class="small" data-dist="p2">távolság: —</div>
+
+          <div class="p">A besztercebányai várnegyed különlegessége, hogy nem egy hegytetőre épült klasszikus fellegvár, hanem egy úgynevezett "városi vár", amely a település legértékesebb épületeit védte.</div>
+
+          <div class="poibtns">
+            <a class="btn btn-accent" href="POI_02_varnegyed_es_varosfal-maradvanyok_barbikan.html">Részletek</a>
+            <a class="btn btn-blue" href="https://www.google.com/maps/dir/?api=1&destination=48.735750,19.146400" target="_blank" rel="noopener">🧭 Navigáció ehhez a ponthoz</a>
+          </div>
+
+          <img class="inline-image" src="images/poi_02_varnegyed_es_varosfal-maradvanyok_barbikan.jpg" alt="Várnegyed és városfal-maradványok (Barbikán)">
+        </div>
+
+        <!-- P3 -->
+        <div class="poi" id="p3">
+          <div class="poi-head">
+            <div>
+              <div class="poi-title">3. Mária mennybemenetele-plébániatemplom (Vártemplom)</div>
+              <div class="coords">48.735900, 19.146700</div>
+            </div>
+            <button class="btn btn-route-mini" style="font-size:11px;line-height:1.1" type="button" data-nav-selected="1">Kijelölt útvonal<br>navigáció</button>
+          </div>
+
+          <div class="small" data-state="p3">mérés: várakozás</div>
+          <div class="small" data-dist="p3">távolság: —</div>
+
+          <div class="p">Ez a város legrégebbi épülete, amelynek alapjait még a 13.</div>
+
+          <div class="poibtns">
+            <a class="btn btn-accent" href="POI_03_maria_mennybemenetele-plebaniatemplom_vartemplom.html">Részletek</a>
+            <a class="btn btn-blue" href="https://www.google.com/maps/dir/?api=1&destination=48.735900,19.146700" target="_blank" rel="noopener">🧭 Navigáció ehhez a ponthoz</a>
+          </div>
+
+          <img class="inline-image" src="images/poi_03_maria_mennybemenetele-plebaniatemplom_vartemplom.jpg" alt="Mária mennybemenetele-plébániatemplom (Vártemplom)">
+        </div>
+
+        <!-- P4 -->
+        <div class="poi" id="p4">
+          <div class="poi-head">
+            <div>
+              <div class="poi-title">4. Thurzó-ház – a Thurzó–Fugger rézkereskedelmi központ</div>
+              <div class="coords">48.735450, 19.145900</div>
+            </div>
+            <button class="btn btn-route-mini" style="font-size:11px;line-height:1.1" type="button" data-nav-selected="1">Kijelölt útvonal<br>navigáció</button>
+          </div>
+
+          <div class="small" data-state="p4">mérés: várakozás</div>
+          <div class="small" data-dist="p4">távolság: —</div>
+
+          <div class="p">Ez az épület a kora újkori globális kapitalizmus egyik első "székháza" volt, ahol a magyar Thurzó család és az augsburgi Fugger bankárok történelmi szövetséget kötöttek.</div>
+
+          <div class="poibtns">
+            <a class="btn btn-accent" href="POI_04_thurzo-haz_-_a_thurzo-fugger_rezkereskedelmi_kozpont.html">Részletek</a>
+            <a class="btn btn-blue" href="https://www.google.com/maps/dir/?api=1&destination=48.735450,19.145900" target="_blank" rel="noopener">🧭 Navigáció ehhez a ponthoz</a>
+          </div>
+
+          <img class="inline-image" src="images/poi_04_thurzo-haz_-_a_thurzo-fugger_rezkereskedelmi_kozpont.jpg" alt="Thurzó-ház – a Thurzó–Fugger rézkereskedelmi központ">
+        </div>
+
+        <!-- P5 -->
+        <div class="poi" id="p5">
+          <div class="poi-head">
+            <div>
+              <div class="poi-title">5. Bethlen Gábor országgyűlésének helyszíne (Bethlen-ház)</div>
+              <div class="coords">48.733500, 19.144000</div>
+            </div>
+            <button class="btn btn-route-mini" style="font-size:11px;line-height:1.1" type="button" data-nav-selected="1">Kijelölt útvonal<br>navigáció</button>
+          </div>
+
+          <div class="small" data-state="p5">mérés: várakozás</div>
+          <div class="small" data-dist="p5">távolság: —</div>
+
+          <div class="p">Ez a szerényebb külsejű, de történelmileg felbecsülhetetlen értékű épület a magyar rendi függetlenségi harcok egyik legfontosabb színhelye.</div>
+
+          <div class="poibtns">
+            <a class="btn btn-accent" href="POI_05_bethlen_gabor_orszaggyulesenek_helyszine_bethlen-haz.html">Részletek</a>
+            <a class="btn btn-blue" href="https://www.google.com/maps/dir/?api=1&destination=48.733500,19.144000" target="_blank" rel="noopener">🧭 Navigáció ehhez a ponthoz</a>
+          </div>
+
+          <img class="inline-image" src="images/poi_05_bethlen_gabor_orszaggyulesenek_helyszine_bethlen-haz.jpg" alt="Bethlen Gábor országgyűlésének helyszíne (Bethlen-ház)">
+        </div>
+
+        <!-- P6 -->
+        <div class="poi" id="p6">
+          <div class="poi-head">
+            <div>
+              <div class="poi-title">6. Régi Városháza – magyar bányavárosi igazgatás központja</div>
+              <div class="coords">48.735500, 19.145500</div>
+            </div>
+            <button class="btn btn-route-mini" style="font-size:11px;line-height:1.1" type="button" data-nav-selected="1">Kijelölt útvonal<br>navigáció</button>
+          </div>
+
+          <div class="small" data-state="p6">mérés: várakozás</div>
+          <div class="small" data-dist="p6">távolság: —</div>
+
+          <div class="p">A Várnegyedben található épület, más néven a Praetorium, a város világi vezetésének székhelye volt a középkortól kezdve.</div>
+
+          <div class="poibtns">
+            <a class="btn btn-accent" href="POI_06_regi_varoshaza_-_magyar_banyavarosi_igazgatas_kozpontja.html">Részletek</a>
+            <a class="btn btn-blue" href="https://www.google.com/maps/dir/?api=1&destination=48.735500,19.145500" target="_blank" rel="noopener">🧭 Navigáció ehhez a ponthoz</a>
+          </div>
+
+          <img class="inline-image" src="images/poi_06_regi_varoshaza_-_magyar_banyavarosi_igazgatas_kozpontja.jpg" alt="Régi Városháza – magyar bányavárosi igazgatás központja">
+        </div>
+
+        <!-- P7 -->
+        <div class="poi" id="p7">
+          <div class="poi-head">
+            <div>
+              <div class="poi-title">7. Óratorony (Várostorony / Ferde torony)</div>
+              <div class="coords">48.735330, 19.145700</div>
+            </div>
+            <button class="btn btn-route-mini" style="font-size:11px;line-height:1.1" type="button" data-nav-selected="1">Kijelölt útvonal<br>navigáció</button>
+          </div>
+
+          <div class="small" data-state="p7">mérés: várakozás</div>
+          <div class="small" data-dist="p7">távolság: —</div>
+
+          <div class="p">A Fő tér felső végén álló torony Besztercebánya legikonikusabb építménye, amelyet a 16.</div>
+
+          <div class="poibtns">
+            <a class="btn btn-accent" href="POI_07_oratorony_varostorony_ferde_torony.html">Részletek</a>
+            <a class="btn btn-blue" href="https://www.google.com/maps/dir/?api=1&destination=48.735330,19.145700" target="_blank" rel="noopener">🧭 Navigáció ehhez a ponthoz</a>
+          </div>
+
+          <img class="inline-image" src="images/poi_07_oratorony_varostorony_ferde_torony.jpg" alt="Óratorony (Várostorony / Ferde torony)">
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <div class="map-dock" id="mapDock">
+    <div class="map-dock-handle" id="mapDockHandle">
+      <div class="map-dock-title">🗺️ Térkép</div>
+      <button class="map-dock-btn" id="mapDockToggle" type="button" aria-expanded="false">▲</button>
+    </div>
+
+    <div class="map-dock-body">
+      <div id="map"></div>
+    </div>
+  </div>
+
+  <script src="assets/js/gps.js"></script>
+  <script src="assets/js/page_beszterce.js"></script>
+</body>
+</html>
+
+
+
+
+
